@@ -24,7 +24,9 @@ const Login = () => {
           localStorage.setItem('token', data.token)
           setToken(data.token)
         } else {
+          
           toast.error(data.message)
+          
         }
       } else {
         const { data } = await axios.post(backendUrl + '/api/user/login', { email, password })

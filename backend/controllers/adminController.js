@@ -73,6 +73,8 @@ const loginAdmin = async (req, res) => {
   }
 }
 
+
+
 // API to get all doctors list for admin panel
 const allDoctors = async (req, res) => {
 
@@ -131,6 +133,35 @@ const appointmentCancel = async (req, res) => {
 
 }
 
+
+
+const loginDoctor = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const doctor = await doctorModel.findOne({ email });
+    if (!doctor) {
+      return res.json({ success: false, message: "Doctor not found" });
+    }
+
+    const isMatch = await bcrypt.compare(password, doctor.password);
+    if (!isMatch) {
+      return res.json({ success: false, message: "Invalid Credentials" });
+    }
+
+    const token = jwt.sign({ id: doctor._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+
+    res.json({ success: true, token });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+
+
 // API to get dashboard data for admin panel
 const adminDashboard = async (req, res) => {
 
@@ -156,4 +187,4 @@ const adminDashboard = async (req, res) => {
 
 }
       
-export { addDoctor, loginAdmin, allDoctors, appointmentsAdmin, appointmentCancel, adminDashboard }
+export { addDoctor, loginAdmin, allDoctors, appointmentsAdmin, appointmentCancel, adminDashboard,loginDoctor }
